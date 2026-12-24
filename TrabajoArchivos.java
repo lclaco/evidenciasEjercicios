@@ -7,7 +7,17 @@ import java.util.Properties;
 public class TrabajoArchivos {
 
     public static void main(String[] args) {
-        // acá invoque el método que desea ejecutar
+        if (args.length != 1) {
+            System.out.println("Uso: TrabajoArchivos <ruta|home|listar|csv>");
+            return;
+        }
+        switch (args[0]) {
+            case "ruta": rutaDinamicaSegunSistemaOperativo(); break;
+            case "home": carpetaHomeUsuarioDinamica(); break;
+            case "listar": esCarpetaOArchivo(); break;
+            case "csv": crearArchivoCsv(); break;
+            default: System.out.println("Opción desconocida");
+        }
     }
 
     private static void listarPropiedades() {
@@ -43,6 +53,10 @@ public class TrabajoArchivos {
         File directorioActual    = new File(".");
         String[] listadoArchivos = directorioActual.list();
 
+        if (listadoArchivos == null) {
+            System.out.println("No se pudo listar el directorio");
+            return;
+        }
         for( String archivo : listadoArchivos ) {
             File archivoActual = new File( archivo );
 
@@ -63,9 +77,13 @@ public class TrabajoArchivos {
         // debemos ESCAPAR el backslash (\) usando otro
         // backslash (\)
         // la ruta es: C:\Users\Santiago
-        File directorioActual    = new File("C:\\Users\\Santiago");
+        File directorioActual    = new File(System.getProperty("user.home"));
         String[] listadoArchivos = directorioActual.list();
 
+        if (listadoArchivos == null) {
+            System.out.println("No se pudo listar el directorio");
+            return;
+        }
         for( String archivo : listadoArchivos ) {
             System.out.printf("%s %n", archivo);
         }
@@ -76,10 +94,8 @@ public class TrabajoArchivos {
         String nombreArchivo           = "reporte-20220326.csv";
         String contenidoArchivoReporte = generarContenidoArchivoCSV();
 
-        try {
-            FileWriter writer = new FileWriter( nombreArchivo );
-            writer.write( contenidoArchivoReporte );
-            writer.close();
+        try (FileWriter writer = new FileWriter(nombreArchivo, java.nio.charset.StandardCharsets.UTF_8)) {
+            writer.write(contenidoArchivoReporte);
         } catch(IOException ioe) {
             // mensaje para el usuario
             System.out.println("Hubo un problema al escribir el reporte.");
